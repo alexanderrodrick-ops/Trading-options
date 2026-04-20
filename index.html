@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Probability Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GitHub-ready market dashboard</p>
+          <h1>Probability Terminal</h1>
+          <p class="topbar-copy">
+            Live stock analysis with daily candlesticks, breakout detection, support and resistance
+            mapping, and a one-year strategy backtest.
+          </p>
+        </div>
+        <div class="topbar-badge">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="connection-label">Waiting for data</strong>
+            <p>Static site friendly. Works on GitHub Pages.</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel controls-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Market Input</p>
+              <h2>Pull live data</h2>
+            </div>
+            <p class="panel-copy">
+              Enter a stock ticker and your Alpha Vantage API key. The free demo key works for
+              MSFT.
+            </p>
+          </div>
+
+          <form id="controls-form" class="controls-grid">
+            <label>
+              <span>Stock symbol</span>
+              <input id="symbol-input" name="symbol" type="text" value="MSFT" maxlength="10" />
+            </label>
+
+            <label>
+              <span>API key</span>
+              <input
+                id="api-key-input"
+                name="apiKey"
+                type="password"
+                value="demo"
+                placeholder="Alpha Vantage API key"
+              />
+            </label>
+
+            <label>
+              <span>Data window</span>
+              <select id="window-input" name="window">
+                <option value="180">6 months</option>
+                <option value="252" selected>1 year</option>
+                <option value="365">Max daily range</option>
+              </select>
+            </label>
+
+            <button type="submit" class="primary-button">Analyze Market</button>
+          </form>
+
+          <div class="quick-actions">
+            <button class="ghost-button preset-button" data-symbol="MSFT" type="button">MSFT</button>
+            <button class="ghost-button preset-button" data-symbol="AAPL" type="button">AAPL</button>
+            <button class="ghost-button preset-button" data-symbol="NVDA" type="button">NVDA</button>
+            <button class="ghost-button preset-button" data-symbol="TSLA" type="button">TSLA</button>
+          </div>
+
+          <p id="message-banner" class="message-banner" role="status">
+            Load a symbol to calculate market structure and a 1-year simulation.
+          </p>
+        </section>
+
+        <section class="hero-grid">
+          <article class="panel score-panel">
+            <div class="score-ring">
+              <svg viewBox="0 0 120 120" class="score-gauge" aria-hidden="true">
+                <circle cx="60" cy="60" r="44" class="gauge-track"></circle>
+                <circle cx="60" cy="60" r="44" class="gauge-fill" id="gauge-fill"></circle>
+              </svg>
+              <div class="score-readout">
+                <span id="probability-score">--%</span>
+                <p>Bullish probability</p>
+              </div>
+            </div>
+            <div class="signal-summary">
+              <strong id="signal-bias">Neutral setup</strong>
+              <p id="signal-explainer">Waiting for price history.</p>
+            </div>
+          </article>
+
+          <article class="panel stat-strip">
+            <div class="stat-card">
+              <span>Last close</span>
+              <strong id="last-close">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>Daily change</span>
+              <strong id="daily-change">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>RSI (14)</span>
+              <strong id="rsi-value">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>Trend</span>
+              <strong id="trend-value">--</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="chart-layout">
+          <article class="panel chart-panel">
+            <div class="chart-header">
+              <div>
+                <p class="section-kicker">Price Structure</p>
+                <h2 id="chart-title">Candlestick chart</h2>
+              </div>
+              <div class="chart-legend">
+                <span><i class="legend-swatch bullish"></i>Bull candle</span>
+                <span><i class="legend-swatch bearish"></i>Bear candle</span>
+                <span><i class="legend-swatch ma20"></i>MA 20</span>
+                <span><i class="legend-swatch ma50"></i>MA 50</span>
+              </div>
+            </div>
+            <div id="chart-frame" class="chart-frame">
+              <svg id="candlestick-chart" viewBox="0 0 960 460" preserveAspectRatio="none"></svg>
+            </div>
+          </article>
+
+          <article class="panel insight-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Detected Patterns</p>
+                <h2>Setup analysis</h2>
+              </div>
+              <p class="panel-copy">Support, resistance, breakout state, and weighted factor notes.</p>
+            </div>
+
+            <div id="pattern-list" class="pattern-list"></div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel backtest-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Backtest</p>
+                <h2>1-year simulation</h2>
+              </div>
+              <p class="panel-copy">
+                Strategy: buy when bullish probability is at least 60%, exit when it drops below 45%.
+              </p>
+            </div>
+
+            <div class="backtest-metrics">
+              <div class="metric-card">
+                <span>Strategy return</span>
+                <strong id="strategy-return">--</strong>
+              </div>
+              <div class="metric-card">
+                <span>Buy and hold</span>
+                <strong id="buyhold-return">--</strong>
+              </div>
+              <div class="metric-card">
+                <span>Win rate</span>
+                <strong id="win-rate">--</strong>
+              </div>
+              <div class="metric-card">
+                <span>Max drawdown</span>
+                <strong id="max-drawdown">--</strong>
+              </div>
+            </div>
+
+            <div class="equity-block">
+              <div class="equity-header">
+                <span>Strategy equity curve</span>
+                <strong id="ending-equity">--</strong>
+              </div>
+              <svg id="equity-chart" viewBox="0 0 960 240" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="trade-log-wrap">
+              <table class="trade-log">
+                <thead>
+                  <tr>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Entry Price</th>
+                    <th>Exit Price</th>
+                    <th>Return</th>
+                  </tr>
+                </thead>
+                <tbody id="trade-log-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel factors-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Probability Engine</p>
+                <h2>Weighted drivers</h2>
+              </div>
+              <p class="panel-copy">The dashboard turns raw indicators into a probability score instead of a flat buy or sell label.</p>
+            </div>
+
+            <div id="factor-grid" class="factor-grid"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
